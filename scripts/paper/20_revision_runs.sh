@@ -70,6 +70,15 @@ REV_VARIANTS=(
     # weight by about 2.5x (about 60% of training prompts state positions).
     "pku|2|1|both_text_gated_scaled|pku_v2|pku_v2_anno_test|0|0.05|token|0"
     "cgl|2|1|both_text_gated_scaled|cgl|cgl_anno_test|0|0.05|token|0"
+    # MDPI review round (2026-11): text-conditioned lambda2=0 on CGL (seeds 1 3 4, paired
+    # with the main model) and an image-only sweep of the placement weight lambda2.
+    "cgl|2|1|both_text_noaux|cgl|cgl_anno_test|0|0|token|0"
+    "cgl|2|0|both_l2_0p005|cgl|cgl_anno_test|0|0.005|token|0"
+    "cgl|2|0|both_l2_0p01|cgl|cgl_anno_test|0|0.01|token|0"
+    "cgl|2|0|both_l2_0p02|cgl|cgl_anno_test|0|0.02|token|0"
+    "pku|2|0|both_l2_0p005|pku_v2|pku_v2_anno_test|0|0.005|token|0"
+    "pku|2|0|both_l2_0p01|pku_v2|pku_v2_anno_test|0|0.01|token|0"
+    "pku|2|0|both_l2_0p02|pku_v2|pku_v2_anno_test|0|0.02|token|0"
 )
 # REV_ONLY="pku:both_noaux cgl:both_noaux" restricts train/eval to the listed variants.
 if [[ -n "${REV_ONLY:-}" ]]; then

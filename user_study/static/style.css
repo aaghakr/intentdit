@@ -47,3 +47,14 @@ textarea { width: 100%; resize: vertical; font: inherit; }
 fieldset { border: none; }
 input[type="radio"] { margin-right: 0.4rem; }
 .btn { display: inline-block; padding: 0.6rem 1.2rem; background: var(--primary); color: white; border-radius: 8px; text-decoration: none; }
+
+.notice { border: 1px solid #c90; padding: 0.75rem; border-radius: 8px; background: #fff8e6; color: #1a1a1a; }
+.consent-body h2 { font-size: 1.1rem; margin-top: 1.4rem; }
+.consent-form { margin-top: 1.5rem; border-top: 1px solid var(--muted); padding-top: 1rem; }
+label.check { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.6rem 0; }
+label.check input { margin-top: 0.3rem; flex: none; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 640px) { main.card { margin: 0; border-radius: 0; padding: 1rem; } .pair { grid-template-columns: 1fr; } }
+@media print { .consent-form, .notice { display: none; } body { background: #fff; color: #000; } main.card { box-shadow: none; } }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.95rem; }
+.legend i { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -2px; opacity: 0.85; }

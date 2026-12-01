@@ -167,7 +167,8 @@ class Diffusion(nn.Module):
 
     def forward_t(self, l_0_batch, image, sal_box, t, cond='uncond', reparam=False,
                   intent_box=None, text_features=None,
-                  text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None):
+                  text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None,
+                  spatial_partial=None):
         batch_size = l_0_batch.shape[0]
         e = torch.randn_like(l_0_batch).to(l_0_batch.device)
 
@@ -189,12 +190,16 @@ class Diffusion(nn.Module):
 
         l_t_noise = q_sample(l_0_batch, self.alphas_bar_sqrt, self.one_minus_alphas_bar_sqrt, fix_mask, t, noise=e, cond=cond)
 
+        model_kwargs = {}
+        if spatial_partial is not None:
+            model_kwargs['spatial_partial'] = spatial_partial
         eps_theta = self.model(
             l_t_noise, image, sal_box, timestep=t,
             intent_box=intent_box, text_features=text_features,
             text_spatial_boxes=text_spatial_boxes,
             text_spatial_mask=text_spatial_mask,
             use_text_spatial=use_text_spatial,
+            **model_kwargs,
         )
 
         if reparam:
@@ -220,7 +225,8 @@ class Diffusion(nn.Module):
 
     def reverse_ddim(self, image, sal_box, cfg, save_inter_dir='', img=None,
                      save_inter=False, intent_box=None, text_features=None,
-                     text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None):
+                     text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None,
+                     spatial_partial=None, x0_hook=None):
         self.model.eval()
         layout_t_0, intermediates = ddim_sample_loop(
             self.model, image, sal_box, self.ddim_timesteps, self.ddim_alphas,
@@ -230,6 +236,7 @@ class Diffusion(nn.Module):
             text_spatial_boxes=text_spatial_boxes,
             text_spatial_mask=text_spatial_mask,
             use_text_spatial=use_text_spatial,
+            spatial_partial=spatial_partial, x0_hook=x0_hook,
         )
         bbox, label, mask = finalize(layout_t_0, self.num_class)
 

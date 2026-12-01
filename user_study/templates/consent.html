@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poster layout study: information and consent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="card">
+    {% if missing %}
+    <p class="notice">
+      <strong>Draft &mdash; not open to participants.</strong> Fill in these fields of
+      <code>consent_config.json</code> and restart the app: {{ missing | join(', ') }}.
+    </p>
+    {% endif %}
+
+    {{ body | safe }}
+
+    <p><a href="{{ url_for('consent_copy') }}" target="_blank" rel="noopener">Open a printable copy of this page</a> to keep for your records.</p>
+
+    <form method="post" action="{{ url_for('consent_submit') }}" class="consent-form">
+      <h2>Consent</h2>
+      {% if error %}
+      <p class="notice" role="alert">To take part, please check every statement below. If you do not agree with one of them, choose &ldquo;I do not agree&rdquo;.</p>
+      {% endif %}
+      <p>Please check each statement to confirm it:</p>
+      {% for name, label in items.items() %}
+      <label class="check"><input type="checkbox" name="{{ name }}" value="yes"> {{ label }}</label>
+      {% endfor %}
+      <input type="hidden" name="prolific_pid" value="{{ prolific_pid }}">
+      <div class="row">
+        <button type="submit" name="decision" value="agree" {% if missing %}disabled{% endif %}>I agree and want to take part</button>
+        <button type="submit" name="decision" value="decline" class="muted-btn" formnovalidate>I do not agree</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

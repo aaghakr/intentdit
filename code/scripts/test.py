@@ -18,7 +18,9 @@ from utils.visualize import visualize_images
 import argparse
 from data_process.dataloader import test_uncond_dataset, test_cond_dataset, custom_collate_fn
 from cgbdm.diffusion import Diffusion
-from cgbdm.text_spatial import create_text_spatial_boxes_batch
+from cgbdm.text_spatial import create_text_spatial_boxes_batch, parse_positions_from_prompt
+from cgbdm.position_projection import PositionProjection, requests_from_prompt
+from utils.metric import _parse_prompt_counts
 
 def sample_uncond(diffusion_model, testing_dl, cfg):
     sample_output = []
@@ -70,6 +72,21 @@ def sample_uncond(diffusion_model, testing_dl, cfg):
                 )
             )
 
+        extra = {}
+        if getattr(cfg, 'elementwise_substitution', False) and prompt_texts is not None \
+                and use_text_spatial is not None:
+            # Partial prompt: the count reader asks for more elements than have positions.
+            flags = []
+            for prompt in prompt_texts:
+                requested = sum(_parse_prompt_counts(prompt or '').values())
+                positioned = sum(len(v) for v in parse_positions_from_prompt(prompt or '').values())
+                flags.append(requested > positioned)
+            extra['spatial_partial'] = torch.tensor(flags, dtype=torch.bool, device=device)
+        if getattr(cfg, 'project_positions', False) and prompt_texts is not None:
+            extra['x0_hook'] = PositionProjection(
+                [requests_from_prompt(prompt, cfg.num_class) for prompt in prompt_texts],
+                cfg.num_class,
+            )
         bbox, cls, _ = diffusion_model.reverse_ddim(
             image,
             sal_box,
@@ -80,6 +97,7 @@ def sample_uncond(diffusion_model, testing_dl, cfg):
             text_spatial_boxes=text_spatial_boxes,
             text_spatial_mask=text_spatial_mask,
             use_text_spatial=use_text_spatial,
+            **extra,
         )
         samples = torch.cat([cls, bbox], dim=2)
         sample_output.append(samples.cpu())
@@ -184,6 +202,8 @@ def main(opt):
     cfg.protocol = opt.protocol
     cfg.disable_spatial_boxes = opt.disable_spatial_boxes
     cfg.disable_text_spatial_parser = opt.disable_text_spatial_parser
+    cfg.elementwise_substitution = opt.elementwise_substitution
+    cfg.project_positions = opt.project_positions
     cfg.oracle_intent_map = opt.oracle_intent_map
     if opt.oracle_intent_map and opt.anno != 'anno':
         raise ValueError("--oracle-intent-map requires --anno anno")
@@ -260,6 +280,7 @@ def main(opt):
     )
     model_weights = torch.load(checkpoint_path, map_location=device)
     diffusion_model.model.load_state_dict(model_weights)
+    diffusion_model.model.elementwise_substitution = bool(opt.elementwise_substitution)
     diffusion_model.model.eval()
 
     if torch.cuda.is_available():
@@ -362,6 +383,8 @@ def main(opt):
             'text_conditioning_mode': opt.text_conditioning_mode,
             'text_guidance_scale': opt.text_guidance_scale,
             'disable_text_spatial_parser': bool(opt.disable_text_spatial_parser),
+            'elementwise_substitution': bool(opt.elementwise_substitution),
+            'project_positions': bool(opt.project_positions),
             'oracle_intent_map': bool(opt.oracle_intent_map),
             'metrics_file': metrics_path,
             'per_image_file': per_image_path,
@@ -511,6 +534,14 @@ if __name__ == "__main__":
         dest='disable_text_spatial_parser',
         action='store_true',
         help='Diagnostic: keep BERT text conditioning but disable parsed text-spatial boxes')
+    parser.add_argument(
+        '--elementwise-substitution', '--elementwise_substitution',
+        dest='elementwise_substitution', action='store_true',
+        help='Model trained with element-wise arbitration: keep prior tokens for partial prompts')
+    parser.add_argument(
+        '--project-positions', '--project_positions',
+        dest='project_positions', action='store_true',
+        help='Review baseline: project the requested elements into their cells at every DDIM step')
     parser.add_argument(
         '--oracle-intent-map', '--oracle_intent_map',
         dest='oracle_intent_map', action='store_true',

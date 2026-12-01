@@ -10,13 +10,19 @@
     <h1>Poster layout user study</h1>
     <p>You will see two parts:</p>
     <ol>
-      <li><strong>Part A &mdash; pairwise preference</strong> ({{ part_a_size }} comparisons,
-          ~12 minutes). Quality and instruction-following comparisons are asked
-          separately using protocol-matched methods.</li>
-      <li><strong>Part B &mdash; severity rating</strong> ({{ part_b_size }} examples,
-          ~5 minutes). Rate how badly each example fails on a 1&ndash;7 scale.</li>
+      <li><strong>Part A &mdash; pairwise preference</strong> ({{ part_a_size }} comparisons).
+          Quality and instruction-following comparisons are asked
+          separately.</li>
+      <li><strong>Part B &mdash; severity rating</strong> ({{ part_b_size }} examples).
+          Rate how badly each example fails on a 1&ndash;7 scale.</li>
     </ol>
-    <p>Total time: ~17 minutes. Your responses are anonymized.</p>
+    <p>Each poster shows the layout as coloured boxes on the image; a key is shown on every page.</p>
+    <p class="legend" aria-label="Colour key">
+      <span><i style="background:#4fb031"></i>Text</span>
+      <span><i style="background:#f67088"></i>Logo</span>
+      <span><i style="background:#3ba3ec"></i>Underlay (panel behind text)</span>
+    </p>
+    <p>Thank you for agreeing to take part. You can withdraw at any time with the &ldquo;Withdraw&rdquo; link at the top of each page.</p>
     {% if manifest_n_a == 0 or manifest_n_b == 0 %}
     <p class="muted" style="border:1px solid #c90; padding:0.75rem; border-radius:8px; background:#fff8e6;">
       <strong>Setup required:</strong> This server currently has
@@ -26,7 +32,7 @@
       <code>data/renders/intentdit/</code> and <code>data/renders/layoutdit/</code> (and failure images under <code>data/failures/</code>). Otherwise &ldquo;Begin&rdquo; will show an error instead of the study.
     </p>
     {% endif %}
-    <form method="post" action="/start">
+    <form method="post" action="{{ url_for('start') }}">
       <p>Are you a professional or student designer?</p>
       <label><input type="radio" name="designer" value="yes" required> Yes</label>
       <label><input type="radio" name="designer" value="no"> No</label>

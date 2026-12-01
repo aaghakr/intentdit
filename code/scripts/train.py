@@ -46,6 +46,8 @@ def main(opt):
     cfg.disable_text_spatial_parser = opt.disable_text_spatial_parser
     cfg.gate_placement_loss = opt.gate_placement_loss
     cfg.scale_gated_placement_loss = opt.scale_gated_placement_loss
+    cfg.elementwise_substitution = opt.elementwise_substitution
+    cfg.placement_matching = opt.placement_matching
     cfg.precision = opt.precision
     cfg.allow_tf32 = opt.allow_tf32
     cfg.skip_training_validation = opt.skip_training_validation
@@ -125,6 +127,7 @@ def main(opt):
                                 spatial_guidance=cfg.spatial_guidance,
                                 text_control=getattr(cfg, 'text_control', False),
                                 text_conditioning_mode=opt.text_conditioning_mode)
+    diffusion_model.model.elementwise_substitution = bool(opt.elementwise_substitution)
     total_num, trainable_num = get_parameter_number(diffusion_model.model)
     logger.info(f"trainable_num/total_num: %.2fM/%.2fM" % (trainable_num / 1e6, total_num / 1e6))
 
@@ -225,6 +228,15 @@ if __name__ == "__main__":
         action='store_true',
         help='With --gate-placement-loss, average over the whole batch (skipped samples count as zero) '
              'instead of over the remaining samples only, so the per-sample weight stays lambda2')
+    parser.add_argument(
+        '--elementwise-substitution', '--elementwise_substitution',
+        dest='elementwise_substitution', action='store_true',
+        help='Review variant: keep the prior tokens next to the user tokens when the prompt leaves '
+             'some element without a position, and gate the placement loss per element')
+    parser.add_argument(
+        '--placement-matching', '--placement_matching',
+        dest='placement_matching', choices=('best', 'hungarian'), default='best',
+        help='Placement-loss matching: best region per box (paper) or one-to-one Hungarian assignment')
     parser.add_argument('--lambda1', type=float, default=None, help='Override prompt-count loss weight')
     parser.add_argument('--lambda2', type=float, default=None, help='Override placement loss weight')
     parser.add_argument(

@@ -106,7 +106,8 @@ class LayoutModel(nn.Module):
 
     def forward(self, layout, image, sal_box, timestep, intent_box=None,
                 text_features=None, text_spatial_boxes=None,
-                text_spatial_mask=None, use_text_spatial=None):
+                text_spatial_mask=None, use_text_spatial=None,
+                spatial_partial=None):
         img_encode = self.img_encoder(image)
         salbox_encode = self.salbox_encoder(sal_box)
 
@@ -129,7 +130,26 @@ class LayoutModel(nn.Module):
                 and use_text_spatial is not None and use_text_spatial.any()):
             ts_encode = self.text_spatial_encoder(text_spatial_boxes)
 
-            if intent_encode is not None and not use_text_spatial.all():
+            if getattr(self, 'elementwise_substitution', False) and intent_encode is not None:
+                # Element-wise arbitration (review variant): user tokens for the
+                # positioned elements, and the prior tokens stay in the slot when
+                # the prompt leaves some requested element without a position.
+                uses = use_text_spatial.to(intent_encode.device)
+                if spatial_partial is None:
+                    partial = torch.zeros_like(uses)
+                else:
+                    partial = spatial_partial.to(uses.device).bool()
+                user_mask = torch.where(
+                    uses[:, None], text_spatial_mask, torch.ones_like(text_spatial_mask)
+                )
+                keep_prior = (~uses) | partial
+                prior_mask = torch.where(
+                    keep_prior[:, None], spatial_key_padding_mask,
+                    torch.ones_like(spatial_key_padding_mask),
+                )
+                intent_encode = torch.cat([ts_encode, intent_encode], dim=1)
+                spatial_key_padding_mask = torch.cat([user_mask, prior_mask], dim=1)
+            elif intent_encode is not None and not use_text_spatial.all():
                 # Mixed batch: per-item selection
                 sel = use_text_spatial[:, None, None].expand_as(intent_encode)
                 intent_encode = torch.where(sel, ts_encode, intent_encode)

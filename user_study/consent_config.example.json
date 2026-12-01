@@ -1,0 +1,15 @@
+{
+  "_comment": "Copy to consent_config.json and replace every TODO. The app will not start a session while any required field is empty or contains TODO. Changing any text changes the recorded consent SHA-256; bump consent_version when you change the wording.",
+  "study_title": "Judging automatically generated poster layouts",
+  "consent_version": "1.0 (2026-12-01)",
+  "investigators": "Abdul Waheed Aagha, Sun-Tae Chung and Seong-heum Kim",
+  "institution": "School of AI Convergence, Soongsil University, Seoul, Republic of Korea",
+  "contact_name": "TODO: contact person",
+  "contact_email": "TODO: contact e-mail",
+  "ethics_statement": "TODO: e.g. 'This study was reviewed by the <board> of <institution> (approval/exemption no. <number>, <date>).' Do not open the study before this is known.",
+  "ethics_contact": "",
+  "compensation": "TODO: e.g. 'none' or the amount and how it is paid.",
+  "data_sharing": "TODO: e.g. 'The anonymized responses (without Prolific IDs) will be deposited in a public research data repository.'",
+  "withdrawal_deadline": "TODO: date after which responses can no longer be removed (e.g. the date of analysis)",
+  "prolific": false
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Withdraw from the study</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="card">
+    <h1>Withdraw from the study?</h1>
+    <p>All answers recorded for participant <code>{{ pid }}</code> will be deleted, and the study will end.
+       You do not have to give a reason.</p>
+    <form method="post" action="{{ url_for('withdraw_submit') }}">
+      <input type="hidden" name="back" value="{{ request.referrer or '' }}">
+      <div class="row">
+        <button type="submit" name="confirm" value="yes">Yes, delete my answers and withdraw</button>
+        <button type="submit" name="confirm" value="no" class="muted-btn">No, go back to the study</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

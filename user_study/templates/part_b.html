@@ -9,12 +9,17 @@
   <main class="card">
     <header>
       <h2>How serious is this layout failure?</h2>
-      <p class="muted">Item {{ idx }} of {{ total }} &middot; participant {{ pid }}</p>
+      <p class="muted">Item {{ idx }} of {{ total }} &middot; participant {{ pid }} &middot; <a href="{{ url_for('withdraw') }}">Withdraw</a></p>
     </header>
 
     <p>
       The poster below has a <strong>{{ item.category | replace('_', ' ') }}</strong> failure.
       Rate how seriously this affects the design quality (1 = trivial, 7 = catastrophic).
+    </p>
+    <p class="legend" aria-label="Colour key">
+      <span><i style="background:#4fb031"></i>Text</span>
+      <span><i style="background:#f67088"></i>Logo</span>
+      <span><i style="background:#3ba3ec"></i>Underlay (panel behind text)</span>
     </p>
     <figure>
       <img src="/renders/{{ item.render }}" alt="Failure example" loading="eager">

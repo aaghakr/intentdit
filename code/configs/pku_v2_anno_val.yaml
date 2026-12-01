@@ -1,0 +1,54 @@
+# Validation-split copy of pku_v2_anno_test.yaml (MDPI review: evaluation of the lambda2 sweep on validation data; paths.test points to the val split).
+task: 'uncond'
+
+# Dataset configuration
+num_class: 4
+batch_size: 128
+width: 513
+height: 750
+dataset_cls: 'pku'
+
+# Paths
+paths:
+  base: "data/dataset/pku/split"
+  test:
+    inp_dir: "val/inpaint"
+    sal_dir: "val/saliency"
+    sal_sub_dir: "val/saliency_sub"
+    intent_map_dir: "val/intent_map_v2"
+    annotated_dir: "csv/val.csv"
+    salbox_dir: "csv/val_sal.csv"
+    intentbox_dir: "csv/val_intent_mbbox_v2.csv"
+    basic_prompt: "csv/val_with_prompts_basic.csv"
+    enhanced_prompt: "csv/val_with_prompts_enhanced.csv"
+    advanced_prompt: "csv/val_with_prompts_advanced.csv"
+    all_prompts: "csv/val_with_all_prompts.csv"
+
+
+# Model parameters
+max_elem: 16
+lr: 1.0e-4
+epochs: 500
+gradient_clipping: 1.0
+d_model: 512
+n_head: 8
+n_layers: 4
+feature_dim: 1024
+
+# Runtime configuration
+num_workers: 16
+log_test_epochs: 5
+base_check_dir: 'data/checkpoints/pku'
+imgname_order_dir: 'data/output/ptfile/image_name_order'
+save_imgs_dir: 'data/output/image'
+
+# Dynamic configuration
+datetime: null
+
+# Text conditioning configuration
+text_conditioning: true
+text_encoder:
+  model_name: "bert-base-uncased"
+  max_length: 128
+  freeze_weights: true
+prompt_style: "enhanced"  # basic, enhanced, advanced

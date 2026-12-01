@@ -196,7 +196,8 @@ def make_ddim_sampling_parameters(alphacums, ddim_timesteps, eta):
 
 def ddim_sample_loop(model, image, sal_box, timesteps, ddim_alphas, ddim_alphas_prev,
                      ddim_sigmas, seq_len=16, seq_dim=8, intent_box=None, text_features=None,
-                     text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None):
+                     text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None,
+                     spatial_partial=None, x0_hook=None):
     device = next(model.parameters()).device
     batch_size = image.shape[0]
     b_t = 1  * torch.randn_like(torch.zeros([batch_size, seq_len, seq_dim])).to(device)
@@ -213,7 +214,8 @@ def ddim_sample_loop(model, image, sal_box, timesteps, ddim_alphas, ddim_alphas_
                                         text_features=text_features,
                                         text_spatial_boxes=text_spatial_boxes,
                                         text_spatial_mask=text_spatial_mask,
-                                        use_text_spatial=use_text_spatial)
+                                        use_text_spatial=use_text_spatial,
+                                        spatial_partial=spatial_partial, x0_hook=x0_hook)
         intermediates['y_inter'].append(b_t)
         intermediates['pred_y0'].append(pred_y0)
     return b_t, intermediates
@@ -289,14 +291,19 @@ def ddim_refine_sample_loop(model, noisy_layout, image, sal_box, timesteps, ddim
 
 def ddim_sample_step(model, l_t, image, sal_box, t, index, ddim_alphas, ddim_alphas_prev, ddim_sigmas,
                      intent_box=None, text_features=None,
-                     text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None):
+                     text_spatial_boxes=None, text_spatial_mask=None, use_text_spatial=None,
+                     spatial_partial=None, x0_hook=None):
     device = next(model.parameters()).device
 
+    model_kwargs = {}
+    if spatial_partial is not None:
+        model_kwargs['spatial_partial'] = spatial_partial
     e_t = model(l_t, image, sal_box, timestep=t, intent_box=intent_box,
                 text_features=text_features,
                 text_spatial_boxes=text_spatial_boxes,
                 text_spatial_mask=text_spatial_mask,
-                use_text_spatial=use_text_spatial)
+                use_text_spatial=use_text_spatial,
+                **model_kwargs)
     e_t = e_t.to(device).detach()
 
     # cfg
@@ -317,6 +324,12 @@ def ddim_sample_step(model, l_t, image, sal_box, t, index, ddim_alphas, ddim_alp
     noise = sigma_t * torch.randn_like(l_t).to(device)
     # reparameterize x_0
     b_0_reparam = (l_t - sqrt_one_minus_at * e_t) / a_t.sqrt()
+    if x0_hook is not None:
+        # Inference-time constraint (review baseline): project the clean-layout
+        # estimate, then use the noise direction consistent with it.
+        b_0_reparam = x0_hook(b_0_reparam)
+        e_t = (l_t - a_t.sqrt() * b_0_reparam) / sqrt_one_minus_at
+        dir_b_t = (1. - a_t_m_1 - sigma_t ** 2).sqrt() * e_t
     b_t_m_1 = a_t_m_1.sqrt() * b_0_reparam + 1 * dir_b_t + noise
 
     return b_t_m_1, b_0_reparam

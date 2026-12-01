@@ -30,7 +30,8 @@ from pathlib import Path
 from collections import Counter, defaultdict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DB = PROJECT_ROOT / "user_study" / "data" / "study.sqlite"
+DB = Path(os.environ.get("INTENTDIT_USER_STUDY_DB",
+                         PROJECT_ROOT / "user_study" / "data" / "study.sqlite"))
 TABLES = PROJECT_ROOT / "experiments" / "user_study" / "tables"
 FIGS = PROJECT_ROOT / "experiments" / "user_study" / "figures"
 
@@ -55,34 +56,35 @@ def part_a_stats(conn) -> dict:
     wins = Counter()  # method-vs-intentdit -> {win, loss, tie}
     pairs = defaultdict(lambda: {"win": 0, "loss": 0, "tie": 0})
     for r in rows:
+        if r["criterion"] == "attention":
+            continue
         intent_method = "intentdit_text" if r["criterion"] == "instruction" else "intentdit_image"
         if r["left_method"] == intent_method:
-            other = r["right_method"]
+            key = (r["criterion"], r["right_method"])
             if r["choice"] == "left":
-                pairs[other]["win"] += 1
+                pairs[key]["win"] += 1
             elif r["choice"] == "right":
-                pairs[other]["loss"] += 1
+                pairs[key]["loss"] += 1
             else:
-                pairs[other]["tie"] += 1
+                pairs[key]["tie"] += 1
         elif r["right_method"] == intent_method:
-            other = r["left_method"]
+            key = (r["criterion"], r["left_method"])
             if r["choice"] == "right":
-                pairs[other]["win"] += 1
+                pairs[key]["win"] += 1
             elif r["choice"] == "left":
-                pairs[other]["loss"] += 1
+                pairs[key]["loss"] += 1
             else:
-                pairs[other]["tie"] += 1
+                pairs[key]["tie"] += 1
 
     summary = {}
-    for other, c in pairs.items():
+    for (criterion, other), c in pairs.items():
         b, n = c["win"], c["win"] + c["loss"]
         winrate = b / n if n else float("nan")
         ci_low, ci_high = wilson_interval(b, n)
         participant_n = conn.execute(
             "SELECT COUNT(DISTINCT participant) FROM responses_a "
-            "WHERE left_method = ? OR right_method = ?", (other, other)
+            "WHERE criterion = ? AND (left_method = ? OR right_method = ?)", (criterion, other, other)
         ).fetchone()[0]
-        criterion = "instruction" if other == "textbaseline" else "quality"
         summary[f"{criterion}:{other}"] = {
             "criterion": criterion,
             "baseline": other,
@@ -93,6 +95,22 @@ def part_a_stats(conn) -> dict:
             "n_total": c["win"] + c["loss"] + c["tie"],
         }
     return summary
+
+
+def attention_stats(conn) -> dict:
+    """Instructed-response checks (criterion 'attention'); expected answers from manifest.json."""
+    manifest = PROJECT_ROOT / "user_study" / "data" / "manifest.json"
+    if not manifest.exists():
+        return {}
+    import json
+    expected = {it["image_id"]: it["expected"] for it in json.load(open(manifest))["part_a"]
+                if it.get("criterion") == "attention"}
+    passes = defaultdict(lambda: [0, 0])
+    for r in conn.execute("SELECT participant, image_id, choice FROM responses_a WHERE criterion = 'attention'"):
+        passes[r["participant"]][0] += int(r["choice"] == expected.get(r["image_id"]))
+        passes[r["participant"]][1] += 1
+    dist = Counter(f"{a}/{n}" for a, n in passes.values())
+    return {"participants": len(passes), "passed_of_checks": dict(sorted(dist.items()))}
 
 
 def part_b_stats(conn) -> dict:
@@ -141,6 +159,10 @@ def main():
         md_a.append(f"| {s['criterion']} | {s['baseline']} | {s['participants']} | {s['wins']} | {s['losses']} | "
                     f"{s['ties']} | {s['win_rate_excl_ties']:.2%} | "
                     f"[{s['ci_low']:.2%}, {s['ci_high']:.2%}] |")
+    att = attention_stats(conn)
+    if att:
+        md_a += ["", f"Attention checks ({att['participants']} participants), checks passed: "
+                 + ", ".join(f"{k}: {v}" for k, v in att["passed_of_checks"].items())]
     (TABLES / "user_study_partA.md").write_text("\n".join(md_a))
 
     md_b = ["### Part B &mdash; failure-severity ratings", "",

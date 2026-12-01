@@ -10,10 +10,12 @@
     <header>
       {% if item.criterion == "instruction" %}
       <h2>Pick the layout that better follows the instruction</h2>
+      {% elif item.criterion == "attention" %}
+      <h2>Attention check</h2>
       {% else %}
       <h2>Pick the more professional layout</h2>
       {% endif %}
-      <p class="muted">Trial {{ idx }} of {{ total }} &middot; participant {{ pid }}</p>
+      <p class="muted">Trial {{ idx }} of {{ total }} &middot; participant {{ pid }} &middot; <a href="{{ url_for('withdraw') }}">Withdraw</a></p>
     </header>
 
     {% if item.criterion == "instruction" %}
@@ -22,6 +24,8 @@
       Judge only how well each layout follows this instruction while remaining usable.
       If they follow it equally well, choose "Tie".
     </p>
+    {% elif item.criterion == "attention" %}
+    <p><strong>{{ item.prompt }}</strong></p>
     {% else %}
     <p class="muted">
       Look at the two posters. Choose the one whose layout would more likely be
@@ -29,6 +33,11 @@
     </p>
     {% endif %}
 
+    <p class="legend" aria-label="Colour key">
+      <span><i style="background:#4fb031"></i>Text</span>
+      <span><i style="background:#f67088"></i>Logo</span>
+      <span><i style="background:#3ba3ec"></i>Underlay (panel behind text)</span>
+    </p>
     <form method="post" id="trial">
       <input type="hidden" name="image_id"     value="{{ item.image_id }}">
       <input type="hidden" name="left_method"  value="{{ item.left_method }}">

@@ -1,0 +1,33 @@
+item_id,dataset,field,A_first,B_second,final,decided_by,reason,rule_id
+C008,cgl,Logo_count,1,2,2,C (AA),"Unpositioned 'a sun icon' is a Logo; A's row is the uncorrected parser reading (exclude), which missed it.",Section 5 (icons = Logo); no position -> unspecified
+C008,cgl,Logo_cells,top-right,top-right; unspecified,top-right; unspecified,C (AA),"Unpositioned 'a sun icon' is a Logo; A's row is the uncorrected parser reading (exclude), which missed it.",Section 5 (icons = Logo); no position -> unspecified
+C018,cgl,Embellishment_count,1,2,2,C (AA),"'a thin border decoration' = 1 Embellishment, no cell; A = uncorrected parser reading.",Section 5 (Embellishment); unspecified
+C018,cgl,Embellishment_cells,bottom-right,bottom-right; unspecified,bottom-right; unspecified,C (AA),"'a thin border decoration' = 1 Embellishment, no cell; A = uncorrected parser reading.",Section 5 (Embellishment); unspecified
+C051,cgl,Text_count,2,3,3,C (AA),'short feature text boxes at middle-right': plural without number -> 2 at middle-right; A = uncorrected parser reading.,R5
+C051,cgl,Text_cells,middle-right; top-right,middle-right; middle-right; top-right,middle-right; middle-right; top-right,C (AA),'short feature text boxes at middle-right': plural without number -> 2 at middle-right; A = uncorrected parser reading.,R5
+C064,cgl,Logo_count,0,1,1,C (AA),"'a small logo on an underlay' = Logo 1 + Underlay 1, no cell; A has the Underlay but not the Logo (uncorrected parser reading).",R7; unspecified
+C064,cgl,Logo_cells,,unspecified,unspecified,C (AA),"'a small logo on an underlay' = Logo 1 + Underlay 1, no cell; A has the Underlay but not the Logo (uncorrected parser reading).",R7; unspecified
+C094,cgl,Logo_count,1,2,2,C (AA),Unpositioned 'a small icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+C094,cgl,Logo_cells,top-left,top-left; unspecified,top-left; unspecified,C (AA),Unpositioned 'a small icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+C106,cgl,Embellishment_count,1,2,2,C (AA),'clothespin and dried-flower decorations at middle-center' names two kinds -> at least 2 Embellishments; A = uncorrected parser reading.,R5 / R2
+C106,cgl,Embellishment_cells,middle-center,middle-center; middle-center,middle-center; middle-center,C (AA),'clothespin and dried-flower decorations at middle-center' names two kinds -> at least 2 Embellishments; A = uncorrected parser reading.,R5 / R2
+C112,cgl,Logo_count,1,2,2,C (AA),Unpositioned 'a citrus icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+C112,cgl,Logo_cells,top-right,top-right; unspecified,top-right; unspecified,C (AA),Unpositioned 'a citrus icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+C113,cgl,Logo_count,1,2,2,C (AA),Unpositioned 'a small icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+C113,cgl,Logo_cells,top-left,top-left; unspecified,top-left; unspecified,C (AA),Unpositioned 'a small icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P053,pku,Text_count,1,2,2,C (AA),'title text in a dark panel at top-center' = Text + Underlay at top-center (A has the panel but not the title); 'small warning icons at top-right' -> 2 Logos (R5); A = uncorrected parser reading.,R7; R5
+P053,pku,Text_cells,middle-center,middle-center; top-center,middle-center; top-center,C (AA),'title text in a dark panel at top-center' = Text + Underlay at top-center (A has the panel but not the title); 'small warning icons at top-right' -> 2 Logos (R5); A = uncorrected parser reading.,R7; R5
+P053,pku,Logo_count,1,2,2,C (AA),'title text in a dark panel at top-center' = Text + Underlay at top-center (A has the panel but not the title); 'small warning icons at top-right' -> 2 Logos (R5); A = uncorrected parser reading.,R7; R5
+P053,pku,Logo_cells,top-right,top-right; top-right,top-right; top-right,C (AA),'title text in a dark panel at top-center' = Text + Underlay at top-center (A has the panel but not the title); 'small warning icons at top-right' -> 2 Logos (R5); A = uncorrected parser reading.,R7; R5
+P058,pku,Logo_count,1,2,2,C (AA),Unpositioned 'a small icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P058,pku,Logo_cells,top-left,top-left; unspecified,top-left; unspecified,C (AA),Unpositioned 'a small icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P074,pku,Logo_count,1,2,2,C (AA),Unpositioned 'a feature icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P074,pku,Logo_cells,top-left,top-left; unspecified,top-left; unspecified,C (AA),Unpositioned 'a feature icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P079,pku,Logo_count,1,2,2,C (AA),Unpositioned 'an icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P079,pku,Logo_cells,bottom-right,bottom-right; unspecified,bottom-right; unspecified,C (AA),Unpositioned 'an icon' = 1 Logo; A = uncorrected parser reading.,Section 5; unspecified
+P081,pku,Underlay_count,0,2,2,C (AA),"'quotation-mark underlays' (head noun underlay), plural, no cell -> 2 Underlays unspecified; A = uncorrected parser reading.",R5
+P081,pku,Underlay_cells,,unspecified; unspecified,unspecified; unspecified,C (AA),"'quotation-mark underlays' (head noun underlay), plural, no cell -> 2 Underlays unspecified; A = uncorrected parser reading.",R5
+P087,pku,Logo_count,1,4,4,C (AA),'three small feature icons' = 3 Logos (unspecified) plus the logo at top-left; A = uncorrected parser reading.,R1; Section 5
+P087,pku,Logo_cells,top-left,top-left; unspecified; unspecified; unspecified,top-left; unspecified; unspecified; unspecified,C (AA),'three small feature icons' = 3 Logos (unspecified) plus the logo at top-left; A = uncorrected parser reading.,R1; Section 5
+P101,pku,Text_count,1,2,2,C (AA),"'a translucent text underlay at middle-center' = 1 Text + 1 Underlay there; A accepted the parser's Underlay-only reading, inconsistent with A's own corrected 'text panel' rows (noted before annotation).",R8
+P101,pku,Text_cells,top-center,middle-center; top-center,middle-center; top-center,C (AA),"'a translucent text underlay at middle-center' = 1 Text + 1 Underlay there; A accepted the parser's Underlay-only reading, inconsistent with A's own corrected 'text panel' rows (noted before annotation).",R8

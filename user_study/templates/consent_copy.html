@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consent form copy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="card">
+    {{ body | safe }}
+    <h2>Consent statements</h2>
+    <ul>
+      {% for name, label in items.items() %}<li>{{ label }}</li>{% endfor %}
+    </ul>
+    <p class="muted">Consent text version {{ version }} &middot; SHA-256 {{ sha }}</p>
+  </main>
+</body>
+</html>

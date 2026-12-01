@@ -30,6 +30,10 @@ def main() -> None:
     parser.add_argument("--iterations", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--min-participants", type=int, default=20)
+    parser.add_argument("--manifest", default="user_study/data/manifest.json",
+                        help="for the expected answers of the attention checks")
+    parser.add_argument("--min-attention-passes", type=int, default=0,
+                        help="exclude participants who passed fewer attention checks (fix before data collection)")
     parser.add_argument(
         "--output", default="experiments/user_study/hierarchical_bootstrap.json"
     )
@@ -40,8 +44,21 @@ def main() -> None:
     rows = connection.execute(
         "SELECT participant,image_id,left_method,right_method,criterion,choice FROM responses_a"
     ).fetchall()
+    excluded = set()
+    if args.min_attention_passes:
+        expected = {it["image_id"]: it["expected"] for it in json.load(open(args.manifest))["part_a"]
+                    if it.get("criterion") == "attention"}
+        passed = Counter()
+        seen = set()
+        for row in rows:
+            if row["criterion"] == "attention":
+                seen.add(row["participant"])
+                passed[row["participant"]] += int(row["choice"] == expected.get(row["image_id"]))
+        excluded = {p for p in seen if passed[p] < args.min_attention_passes}
     usable = []
     for row in rows:
+        if row["participant"] in excluded:
+            continue
         methods = {row["left_method"], row["right_method"]}
         if row["criterion"] != args.criterion or methods != {args.method_a, args.baseline}:
             continue
@@ -78,6 +95,8 @@ def main() -> None:
         "baseline": args.baseline,
         "method_a": args.method_a,
         "criterion": args.criterion,
+        "min_attention_passes": args.min_attention_passes,
+        "excluded_participants": len(excluded),
         "participants": len(participants),
         "items": len(items),
         "non_tie_ratings": len(usable),

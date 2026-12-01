@@ -1,0 +1,59 @@
+<section class="consent-body">
+  <h1>Participant information and consent</h1>
+  <p class="muted">{{ cfg.study_title or "[study title]" }} &middot; consent form version {{ cfg.consent_version or "[version]" }}</p>
+
+  <h2>Who is running this study?</h2>
+  <p>{{ cfg.investigators or "[investigators]" }}, {{ cfg.institution or "[institution]" }}.</p>
+
+  <h2>What is the study about?</h2>
+  <p>We are studying computer programs that place text, logos and other elements on poster
+     images. We ask people to judge the layouts these programs produce, so that we can check
+     whether the differences our measurements report are visible to people.</p>
+
+  <h2>What will I be asked to do?</h2>
+  <ul>
+    <li><strong>Part A:</strong> {{ n_a }} comparisons. Each shows two posters made from the same image.
+        You choose the better one, or &ldquo;Tie&rdquo;. In some comparisons you judge which layout
+        looks more professional; in others you judge which one better follows a written instruction.
+        A few comparisons are attention checks that tell you which button to press.</li>
+    <li><strong>Part B:</strong> {{ n_b }} posters with a layout problem. You rate how serious each
+        problem is on a scale from 1 to 7.</li>
+  </ul>
+  <p>The study takes about {{ minutes }} minutes. Before you start we ask one question: whether you
+     are a professional or student designer. There is an optional comment box; please do not type
+     your name or other personal information into it.</p>
+
+  <h2>Do I have to take part?</h2>
+  <p>No. Taking part is voluntary. You can stop at any time by closing the browser window. During
+     the study you can use the &ldquo;Withdraw&rdquo; link at the top of each page to delete every
+     answer you have given. After you finish, you can still withdraw until
+     {{ cfg.withdrawal_deadline or "[date]" }} by sending your participant ID (shown on the last page)
+     to the contact person below; your answers will then be deleted. You do not have to give a reason,
+     and withdrawing has no disadvantage for you.</p>
+
+  <h2>Are there risks or benefits?</h2>
+  <p>We do not expect any risks beyond those of ordinary computer use. The posters are publicly
+     released research images and may show commercial products. There is no direct benefit to you.
+     Compensation: {{ cfg.compensation or "[compensation]" }}</p>
+
+  <h2>What data are collected and how are they used?</h2>
+  <ul>
+    <li>We store your answers, the time you take for each answer, your optional comments, your answer
+        to the designer question, a random participant ID, and the date and version of this consent.
+        {% if cfg.get("prolific") %}If you came from Prolific, we also store your Prolific ID so that
+        you can be paid.{% endif %}</li>
+    <li>We do not ask for your name or e-mail address, and the study application does not store your
+        IP address. A browser cookie keeps your place during the session only.</li>
+    <li>Results are reported only in aggregate (for example, the share of choices for each layout)
+        in scientific publications. {{ cfg.data_sharing or "[data sharing]" }}</li>
+  </ul>
+
+  <h2>Ethics review</h2>
+  <p>{{ cfg.ethics_statement or "[ethics statement]" }}</p>
+
+  <h2>Contact</h2>
+  <p>For questions about the study or to withdraw, contact {{ cfg.contact_name or "[name]" }}
+     (<a href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email or "[e-mail]" }}</a>).
+     {% if cfg.get("ethics_contact") %}For questions about your rights as a participant, contact
+     {{ cfg.ethics_contact }}.{% endif %}</p>
+</section>

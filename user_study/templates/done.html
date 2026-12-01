@@ -9,6 +9,10 @@
   <main class="card">
     <h1>Thank you for participating!</h1>
     <p>Your responses have been saved. Participant ID: <code>{{ pid }}</code></p>
+    <p>Please note your participant ID. If you want to withdraw later, send it to
+       {{ cfg.contact_name }} (<a href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email }}</a>)
+       before {{ cfg.withdrawal_deadline }}, and your answers will be deleted.</p>
+    <p><a href="{{ url_for('consent_copy') }}" target="_blank" rel="noopener">Copy of the information sheet and consent form</a></p>
     {% if prolific_url %}
       <p><a href="{{ prolific_url }}" class="btn">Return to Prolific to claim payment</a></p>
     {% else %}

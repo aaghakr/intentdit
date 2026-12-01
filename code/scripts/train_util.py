@@ -84,8 +84,10 @@ class TrainLoop:
                 f'Loss: {loss:.4f}')
 
     def optimize_normal(self):
+        self._last_grad_norm = None
         if self.gradient_clipping > 0:
-            torch.nn.utils.clip_grad_norm_(self.diffusion_model.model.parameters(), self.gradient_clipping)
+            self._last_grad_norm = float(torch.nn.utils.clip_grad_norm_(
+                self.diffusion_model.model.parameters(), self.gradient_clipping))
         self.opt.step()
 
     def log_metrics(self, metric_res, epoch):
@@ -260,6 +262,21 @@ class TrainLoop:
                         device=self.device,
                     )
 
+            # Element-wise arbitration (review variant): rows whose GT element has a
+            # parsed position are "positioned"; a sample is partial when some valid
+            # element is left open, and then keeps the prior tokens in the slot.
+            spatial_partial = None
+            open_rows = None
+            if getattr(self.cfg, 'elementwise_substitution', False) and use_text_spatial is not None:
+                gt_valid = torch.argmax(layout[:, :, :self.num_class], dim=2) != 0
+                if text_spatial_mask is not None:
+                    positioned = ~text_spatial_mask.to(gt_valid.device)
+                else:
+                    positioned = torch.zeros_like(gt_valid)
+                open_rows = gt_valid & ~positioned
+                spatial_partial = use_text_spatial.to(gt_valid.device) & open_rows.any(dim=1)
+            ew_kwargs = {} if spatial_partial is None else {'spatial_partial': spatial_partial}
+
             t = self.diffusion_model.sample_t([layout.shape[0]], t_max=self.diffusion_model.num_timesteps - 1)
             lambda1 = getattr(self.cfg, 'lambda1', 0.0)
             lambda2 = getattr(self.cfg, 'lambda2', 0.0)
@@ -277,6 +294,7 @@ class TrainLoop:
                         text_spatial_boxes=text_spatial_boxes,
                         text_spatial_mask=text_spatial_mask,
                         use_text_spatial=use_text_spatial,
+                        **ew_kwargs,
                     )
                 else:
                     eps_theta, e = self.diffusion_model.forward_t(
@@ -285,6 +303,7 @@ class TrainLoop:
                         text_spatial_boxes=text_spatial_boxes,
                         text_spatial_mask=text_spatial_mask,
                         use_text_spatial=use_text_spatial,
+                        **ew_kwargs,
                     )
                     l_0_pred = None
 
@@ -299,7 +318,20 @@ class TrainLoop:
                     l_0_pred.float(), prompt_texts, self.num_class, self.device
                 )
                 loss = loss + lambda1 * l_count
-            if lambda2 and intent_box is not None and l_0_pred is not None:
+            matching = getattr(self.cfg, 'placement_matching', 'best')
+            if lambda2 and intent_box is not None and l_0_pred is not None and open_rows is not None:
+                # Per-element gate: rows of samples without positions and the open
+                # rows of partial samples; batch mean over all valid predicted rows.
+                row_mask = (~use_text_spatial.to(open_rows.device))[:, None] | open_rows
+                iou_sum, n_kept = loss_place(
+                    l_0_pred.float(), intent_box.float(), self.num_class, self.device,
+                    row_mask=row_mask, matching=matching, return_parts=True,
+                )
+                n_valid = int((torch.argmax(l_0_pred[:, :, :self.num_class], dim=2) != 0).sum())
+                if n_kept > 0 and n_valid > 0:
+                    l_place = (n_kept / n_valid) * (1.0 - iou_sum / n_kept).clamp(min=0.0)
+                    loss = loss + lambda2 * l_place
+            elif lambda2 and intent_box is not None and l_0_pred is not None:
                 place_rows = torch.ones(layout.shape[0], dtype=torch.bool, device=self.device)
                 if getattr(self.cfg, 'gate_placement_loss', False) and use_text_spatial is not None:
                     # Explicit positions replaced the prior tokens for these
@@ -308,7 +340,7 @@ class TrainLoop:
                 if place_rows.any():
                     l_place = loss_place(
                         l_0_pred[place_rows].float(), intent_box[place_rows].float(),
-                        self.num_class, self.device
+                        self.num_class, self.device, matching=matching,
                     )
                     if getattr(self.cfg, 'scale_gated_placement_loss', False):
                         # Skipped samples contribute zero to the batch mean.
@@ -329,6 +361,21 @@ class TrainLoop:
             pbar.set_description(description)
             loss.backward()
             self.optimize_normal()
+            diag_steps = int(os.environ.get('INTENTDIT_DIAG_STEPS', '0') or 0)
+            if diag_steps and steps <= diag_steps:
+                # Training-stability diagnostics (review round): per-step loss terms,
+                # pre-clipping gradient norm and spread of the predicted noise.
+                with open(os.environ.get('INTENTDIT_DIAG_FILE', 'train_diag.jsonl'), 'a') as fh:
+                    fh.write(json.dumps({
+                        'epoch': epoch, 'step': steps,
+                        'loss': loss_value, 'denoise': float(loss_denoise.detach()),
+                        'place': float(l_place.detach()) if l_place is not None else None,
+                        'grad_norm': self._last_grad_norm,
+                        'eps_std': float(eps_theta.detach().float().std()),
+                        'eps_abs_mean': float(eps_theta.detach().float().abs().mean()),
+                    }) + '\n')
+                if steps == diag_steps:
+                    raise SystemExit(0)
 
         logger.log(description)
         self.writer.add_scalar('Loss/train', total_loss / steps, epoch)
