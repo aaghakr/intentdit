@@ -61,6 +61,30 @@ The complete matrix is 78 training runs and 235 internal inference runs before
 third-party baseline evaluation, plus 12 parser-ablation inference runs for the
 reviewer diagnostic. Preview it first.
 
+## Revision stages (MDPI resubmission, 2026)
+
+The revised manuscript adds a second set of 95 training runs (prefix `rev_`;
+93 completed, 2 failed attempts) and inference-only experiments on them. CGL
+text-conditioned IntentDiT models use training seeds 1, 3 and 4 because seed 2
+stalled; see [docs/REPRODUCIBILITY.md](../../docs/REPRODUCIBILITY.md) for the
+full run matrix and the seed replacement.
+
+- `20_revision_runs.sh` — revision training and evaluation (regenerated PKU
+  placement maps, fixed count reader, spatial-prior controls, gated placement
+  loss, placement-weight sweep, CGL model without placement loss, both samplers).
+- `21_postero_gold.sh` — PosterO given the gold element lists.
+- `22_paper_figures.sh` — manuscript figures.
+- `23_mdpi_review_runs.sh` — review-round variants (element-wise arbitration,
+  one-to-one placement matching).
+- `24_mdpi_inference_baselines.sh` — inference-time projection and partial prompts.
+- `25_mdpi_spla_rescore.sh` — spatial metrics for partial-prompt families.
+- `26_mdpi_val_sweep.sh` — placement-weight sweep on the validation split.
+- `27_postero_gold_adjudicated.sh`, `28_gold_adjudicated_intentdit.sh` — gold
+  element lists rebuilt from the adjudicated manual references.
+
+The commands below describe the original stages; the revision scripts take the
+same environment variables and document their own usage in their headers.
+
 ## Server execution
 
 ```bash

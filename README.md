@@ -87,7 +87,7 @@ python scripts/test.py \
 See [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) for the controlled
 experiment matrix and reporting rules.
 
-The paper-by-paper evaluation audit and remaining journal experiments are in
+The paper-by-paper evaluation audit is in
 [docs/LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md).
 
 The complete executable paper pipeline is documented in
@@ -95,20 +95,25 @@ The complete executable paper pipeline is documented in
 
 ## Paper
 
-The current manuscript is [paper/main.tex](paper/main.tex). Compile it on
-Overleaf or with an Elsevier `elsarticle` installation:
+A. W. Aagha, S.-T. Chung and S.-h. Kim, *IntentDiT: Prompt-Controllable
+Diffusion Transformer for Intent-Aware Poster Layout Generation*, revised
+manuscript under review at MDPI *Mathematics* (December 2026). The manuscript
+source is not part of this repository.
 
-```bash
-cd paper
-latexmk -pdf main.tex
-```
+## Results and data deposit
 
-## Research status
+The results reported in the revised manuscript were produced with this code and
+the run matrix in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md). The saved
+predictions of all reported models, per-run metrics and per-image files, seed
+and run records, a configuration manifest that links every result to its
+checkpoint and settings, and the scripts that regenerate the tables are
+public on Zenodo: <https://doi.org/10.5281/zenodo.24643484>. Checkpoints and
+dataset images are not included in either place.
 
-The journal results must be regenerated with the corrected differentiable
-count loss, placement padding/masking, coordinate normalization, and
-independent training seeds. Historical checkpoints and metrics are not part of
-this repository and should not be treated as final journal evidence.
+The free-form prompt sets and their manual references (both annotations, the
+annotation guide, the adjudication log and the adjudicated references) are in
+[data/prompts/](data/prompts/) and
+[data/prompts/manual_references/](data/prompts/manual_references/README.md).
 
 ## License
 
